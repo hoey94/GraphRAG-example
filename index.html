@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数学知识图谱 MVP</title>
+    <script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      }
+
+      #cy {
+        width: 100%;
+        height: 100vh;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cy"></div>
+
+    <script>
+      fetch("graph.json")
+        .then((res) => res.json())
+        .then((data) => {
+          const elements = [];
+
+          data.nodes.forEach((n) => {
+            elements.push({
+              data: { id: n.id, label: n.label },
+            });
+          });
+
+          data.edges.forEach((e) => {
+            elements.push({
+              data: {
+                id: `${e.source}->${e.target}:${e.label ?? ""}`,
+                source: e.source,
+                target: e.target,
+                label: e.label,
+              },
+            });
+          });
+
+          cytoscape({
+            container: document.getElementById("cy"),
+            elements,
+            style: [
+              {
+                selector: "node",
+                style: {
+                  label: "data(label)",
+                  "text-valign": "center",
+                  "text-halign": "center",
+                  "background-color": "#2563eb",
+                  color: "#ffffff",
+                  "font-size": "12px",
+                  "text-wrap": "wrap",
+                  "text-max-width": "120px",
+                },
+              },
+              {
+                selector: "edge",
+                style: {
+                  "curve-style": "bezier",
+                  "target-arrow-shape": "triangle",
+                  label: "data(label)",
+                  "font-size": "10px",
+                  "line-color": "#94a3b8",
+                  "target-arrow-color": "#94a3b8",
+                  "arrow-scale": 1,
+                },
+              },
+            ],
+            layout: {
+              name: "cose",
+              animate: false,
+            },
+          });
+        })
+        .catch((err) => {
+          const root = document.getElementById("cy");
+          root.innerHTML = `<pre style="padding:16px">加载 graph.json 失败: ${err}</pre>`;
+        });
+    </script>
+  </body>
+</html>

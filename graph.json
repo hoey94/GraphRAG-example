@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    {"id": "函数", "label": "函数"},
+    {"id": "极限", "label": "极限"},
+    {"id": "导数", "label": "导数"}
+  ],
+  "edges": [
+    {"source": "函数", "target": "极限", "label": "基础概念"},
+    {"source": "极限", "target": "导数", "label": "前置概念"}
+  ]
+}
